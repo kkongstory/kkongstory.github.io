@@ -233,6 +233,12 @@ body {
 
 .item-card.hidden { display: none; }
 
+.section-head.hidden,
+.grid.hidden,
+.food-section.hidden {
+  display: none;
+}
+
 .item-thumb {
   width: 60px;
   height: 60px;
@@ -286,6 +292,21 @@ body {
   color: var(--ink-muted);
   font-size: 18px;
   opacity: 0.65;
+}
+
+/* Food corner */
+.food-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.food-section .soon-card {
+  padding: 18px 16px;
+}
+
+.food-section .soon-label {
+  color: var(--accent);
 }
 
 .soon-grid {
@@ -387,7 +408,7 @@ body {
     </div>
   </section>
 
-  <div class="section-head">
+  <div class="section-head" id="shopHead">
     <h2 class="section-title">쿠팡 추천템</h2>
     <span class="section-count" id="countLabel">총 7개</span>
   </div>
@@ -397,6 +418,7 @@ body {
     <button type="button" class="filter-btn" data-cat="snack" aria-pressed="false">간식·풀</button>
     <button type="button" class="filter-btn" data-cat="toy" aria-pressed="false">장난감</button>
     <button type="button" class="filter-btn" data-cat="care" aria-pressed="false">생활·케어</button>
+    <button type="button" class="filter-btn" data-cat="food" aria-pressed="false">맛있는 거</button>
   </div>
 
   <section class="grid" id="itemGrid">
@@ -471,6 +493,23 @@ body {
     </a>
   </section>
 
+  <section class="food-section" id="foodSection" aria-labelledby="foodTitle">
+    <div class="section-head">
+      <h2 class="section-title" id="foodTitle">맛있는 거</h2>
+      <span class="section-count">준비 중</span>
+    </div>
+    <div class="soon-grid">
+      <div class="soon-card">
+        <div class="soon-label">간식 · 커피</div>
+        <div class="soon-desc">먹어 보고 맛있었던 간식·커피 링크가 곧 올라와요.</div>
+      </div>
+      <div class="soon-card">
+        <div class="soon-label">식재료</div>
+        <div class="soon-desc">직접 먹어 보고 좋았던 식재료도 하나씩 채워 올게요.</div>
+      </div>
+    </div>
+  </section>
+
   <div class="section-head">
     <h2 class="section-title">오픈 예정</h2>
     <span class="section-count">준비 중</span>
@@ -506,20 +545,27 @@ body {
   var btns = Array.prototype.slice.call(document.querySelectorAll('.filter-btn'));
   var cards = Array.prototype.slice.call(document.querySelectorAll('.item-card'));
   var countLabel = document.getElementById('countLabel');
+  var shopHead = document.getElementById('shopHead');
+  var itemGrid = document.getElementById('itemGrid');
+  var foodSection = document.getElementById('foodSection');
 
   btns.forEach(function (btn) {
     btn.addEventListener('click', function () {
       var cat = btn.getAttribute('data-cat');
+      var isFood = cat === 'food';
       btns.forEach(function (b) {
         b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
       });
       var shown = 0;
       cards.forEach(function (card) {
-        var match = cat === 'all' || card.getAttribute('data-cat') === cat;
+        var match = !isFood && (cat === 'all' || card.getAttribute('data-cat') === cat);
         card.classList.toggle('hidden', !match);
         if (match) shown += 1;
       });
-      countLabel.textContent = (cat === 'all' ? '총 ' : '') + shown + '개';
+      shopHead.classList.toggle('hidden', isFood);
+      itemGrid.classList.toggle('hidden', isFood);
+      foodSection.classList.toggle('hidden', !(cat === 'all' || isFood));
+      if (!isFood) countLabel.textContent = (cat === 'all' ? '총 ' : '') + shown + '개';
     });
   });
 })();
